@@ -3,20 +3,18 @@ export function matchPanel(client, room, refresh) {
   panel.className = 'match'
   panel.innerHTML = `
     <div class="playfield">
-      <div class="board-heading">
-        <div><p class="tag">Tu tablero</p><h2>¿Quién queda?</h2></div>
-        <p class="count"></p>
-      </div>
       <div class="board" aria-label="Cartas de la partida"></div>
-      <p class="tip">Para adivinar, elegí una carta en pie. Si fallás, gana tu rival.</p>
+      <p class="count"></p>
     </div>
     <aside class="chat">
       <div class="chat-head"><h2>Chat de la partida</h2>
-        <label class="voice-label"><input type="checkbox" class="voice"> Narración</label></div>
+        <label class="voice-label"><input type="checkbox" class="voice"><span>Narración: no</span></label></div>
+      <div class="chat-feed">
+        <ol class="history" aria-label="Preguntas y respuestas"></ol>
+        <p class="state" role="status"></p>
+        <p class="private-notice" role="alert"></p>
+      </div>
       <details class="secret"><summary>Ver mi carta secreta</summary><p></p></details>
-      <ol class="history" aria-label="Preguntas y respuestas"></ol>
-      <p class="state" role="status"></p>
-      <p class="private-notice" role="alert"></p>
       <form class="ask">
         <label for="question">Tu pregunta</label>
         <div class="input-row">
@@ -55,7 +53,17 @@ export function matchPanel(client, room, refresh) {
     message.lang = 'es-SV'
     speech.speak(message)
   }
+  const turnBadges = document.createElement('div')
+  turnBadges.className = 'turn-badges'
+  turnBadges.innerHTML = '<span>Vos</span><span>Tu rival</span>'
+  const voiceControl = speechToggle.closest('label')
+  const voiceLabel = voiceControl.querySelector('span')
+  const updateVoice = () => {
+    voiceLabel.textContent = speechToggle.checked ? 'Narración: sí' : 'Narración: no'
+  }
+  updateVoice()
   speechToggle.onchange = () => {
+    updateVoice()
     localStorage.setItem('narrate', speechToggle.checked ? 'on' : 'off')
     if (speechToggle.checked) narrate(stateText.textContent)
     else speech?.cancel()
@@ -113,11 +121,11 @@ export function matchPanel(client, room, refresh) {
     button.className = 'card'
     button.dataset.id = card.id
     const img = document.createElement('img')
-    // Keep the reviewed portrait visible if the Storage object is unavailable.
+    // The bundled roster loads with the page. New portraits can come from Storage.
     img.addEventListener('error', () => {
-      img.src = '/portraits/' + encodeURIComponent(card.photo)
+      img.src = client.storage.from('portraits').getPublicUrl(card.photo).data.publicUrl
     }, { once: true })
-    img.src = client.storage.from('portraits').getPublicUrl(card.photo).data.publicUrl
+    img.src = '/portraits/' + encodeURIComponent(card.photo)
     img.alt = ''
     img.draggable = false
     const name = document.createElement('span')
@@ -177,10 +185,12 @@ export function matchPanel(client, room, refresh) {
       history.scrollTop = history.scrollHeight
     }
     stateText.textContent = turnLabel(state)
+    turnBadges.children[0].classList.toggle('active-turn', !state.winner && state.myTurn)
+    turnBadges.children[1].classList.toggle('active-turn', !state.winner && !state.myTurn)
     panel.querySelector('.replay').hidden = !state.winner
     if (state.winner) form.hidden = true
     enableMoves()
     narrate([lastAnswer, stateText.textContent].filter(Boolean).join(' '))
   }
-  return { panel, update }
+  return { panel, update, voiceControl, turnBadges }
 }

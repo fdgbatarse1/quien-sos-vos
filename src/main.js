@@ -101,6 +101,15 @@ async function enter(code, restoring = false) {
       start.hidden = Boolean(snapshot.data)
       roomView.querySelector('.waiting').hidden = Boolean(snapshot.data)
       match.panel.hidden = !snapshot.data
+      if (snapshot.data && !document.body.classList.contains('playing')) {
+        const controls = document.querySelector('#match-controls')
+        const roomBar = roomView.querySelector('.room-bar')
+        controls.append(roomBar)
+        roomBar.insertBefore(match.turnBadges, roomBar.querySelector('.leave'))
+        roomBar.insertBefore(match.voiceControl, roomBar.querySelector('.leave'))
+        controls.hidden = false
+        document.body.classList.add('playing')
+      }
       match.update(snapshot.data)
     }
     channel = client.channel('room-' + room)
