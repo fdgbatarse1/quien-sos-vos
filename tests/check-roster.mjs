@@ -29,6 +29,7 @@ try {
   for (const file of readdirSync(dir).filter(name => name.endsWith('.sql')).sort()) {
     await db.exec(readFileSync(new URL(file, dir), 'utf8'))
   }
+  await db.exec('set role service_role; select turn,revision from public.game_rooms where code = \'QA\'; reset role')
   const embedding = JSON.stringify(Array.from({length:256}, (_, i) => i === 0 ? 1 : 0))
   await db.query('select public.seed_question_traits($1)', [JSON.stringify([{trait:'glasses', embedding:JSON.parse(embedding)}])])
   const { rows: neighbors } = await db.query('select * from public.find_question_traits($1)', [embedding])
@@ -88,6 +89,7 @@ try {
     }
   }
   await db.exec('rollback')
+  assert.ok(passed > 0, 'Ninguna pregunta separa la pool; revisá los rasgos antes de publicarla.')
   console.log(JSON.stringify({portraits:cards.length, questions:items.length, scenarios:passed+rejected,
     validTurns:passed, expectedRejections:rejected, unexpectedResults:0}))
 } finally {
