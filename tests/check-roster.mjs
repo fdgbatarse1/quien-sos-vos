@@ -43,15 +43,18 @@ try {
   await db.query('select public.join_game_room($1)', [code])
   for (const [i, card] of cards.entries()) {
     card.id = crypto.randomUUID()
+    card.fixed ??= i < 7
     await db.query('insert into game_private.cards(id,name,portrait,traits,fixed) values($1,$2,$3,$4,$5)',
-      [card.id, card.source, card.portrait, JSON.stringify(card.traits), i < 7])
+      [card.id, card.name || card.source, card.portrait, JSON.stringify(card.traits), card.fixed])
   }
 
   if (cards.length >= 24) {
     await db.query('select public.start_match($1)', [code])
     const {rows: [view]} = await db.query('select public.match_view($1) as state', [code])
     assert.equal(view.state.cards.length, 24)
-    for (const card of cards.slice(0,7)) assert.ok(view.state.cards.some(item => item.id === card.id))
+    const fixed = cards.filter(card => card.fixed)
+    assert.equal(fixed.length, 7)
+    for (const card of fixed) assert.ok(view.state.cards.some(item => item.id === card.id))
     await db.query('delete from game_private.matches where room=$1', [code])
   }
 
