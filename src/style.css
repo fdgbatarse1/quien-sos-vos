@@ -235,3 +235,17 @@ label { display: block; font-weight: 650; }
 }
 .turn-badges span::before { content: ""; width: .46rem; height: .46rem; border-radius: 50%; background: #a46d9a; }
 .turn-badges .active-turn::before { background: #20efa8; box-shadow: 0 0 .4rem #1ae89b99; }
+
+@media (min-width: 1100px) {
+  .playing { --match-header: clamp(4.5rem, 8vw, 7.4rem); }
+  .playing .masthead { height: var(--match-header); }
+  .playing .match {
+    height: max(31rem, calc(100svh - var(--match-header) - 1.45rem));
+  }
+  .playing .playfield { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+  .playing .board { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  .playing .card img { height: 0; min-height: 0; flex: 1 1 0; }
+  .playing .card-name { flex: 0 0 auto; min-height: 2.1em; }
+  .playing .chat { min-height: 0; }
+  .playing .chat-feed { min-height: 0; overflow: auto; }
+}
