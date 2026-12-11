@@ -1,0 +1,50 @@
+glasses | ¿Usa lentes?
+glasses | ¿Tu personaje lleva anteojos?
+glasses | Bro, ¿anda con gafas?
+sunglasses | ¿Lleva lentes de sol?
+sunglasses | ¿Usa lentes oscuros?
+sunglasses | ¿Tiene gafas de sol?
+cap | ¿Anda con gorra?
+cap | ¿Tu personaje usa cachucha?
+cap | ¿Trae una gorra? 
+hat | ¿Lleva sombrero o gorra?
+beard | ¿Tiene barba?
+beard | ¿La persona es barbuda?
+beard | ¿El personaje lleva barba?
+moustache | ¿Tiene bigote?
+moustache | ¿Lleva un bigotito?
+moustache | ¿Tiene mostacho?
+earrings | ¿Lleva aretes?
+earrings | ¿Anda con aritos?
+earrings | ¿Tiene pendientes?
+headphones | ¿Usa audífonos?
+headphones | ¿Lleva auriculares?
+headphones | ¿Anda con headphones?
+smiling | ¿Sonríe?
+smiling | ¿Está sonriendo?
+smiling | ¿Sale sonriente?
+teeth | ¿Muestra los dientes?
+teeth | ¿Enseña los dientes?
+teeth | ¿Se le ven los dientes?
+curly_hair | ¿Tiene colochos?
+curly_hair | ¿Tiene el pelo rizado?
+curly_hair | ¿Lleva cabello rizado?
+long_hair | ¿Tiene el pelo largo?
+long_hair | ¿Lleva cabello largo?
+long_hair | ¿Tiene melena larga?
+short_hair | ¿Tiene el pelo corto?
+short_hair | ¿Lleva cabello corto?
+dark_shirt | ¿Viste una prenda superior oscura?
+dark_shirt | ¿Lleva camisa oscura?
+dark_shirt | ¿Usa camiseta oscura?
+jacket | ¿Lleva una chaqueta?
+jacket | ¿Anda con chumpa?
+jacket | ¿Trae chamarra?
+necklace | ¿Usa collar?
+necklace | ¿Lleva una cadena en el cuello?
+necklace | ¿Lleva cadenita?
+hood | ¿Lleva capucha?
+hood | ¿Usa una capucha puesta?
+stripes | ¿Viste rayas?
+stripes | ¿Usa camisa rayada?
+stripes | ¿Lleva camiseta a rayas?
