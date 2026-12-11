@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es-SV">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#240f28">
+  <title>¿Quién sos, vos? | Builder Day</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header>Builder Day <span>San Salvador</span></header>
+  <main>
+    <section id="lobby">
+      <p class="tag">Juego para dos</p><h1>¿Quién sos,<br><i>vos?</i></h1>
+      <p>Una persona secreta. Una pregunta por turno.</p>
+      <button id="create">Crear sala</button>
+      <form id="join"><label for="code">¿Tenés código de sala?</label>
+        <input id="code" maxlength="6" required placeholder="ABC123" autocapitalize="characters">
+        <button>Entrar</button></form>
+    </section>
+    <section id="room" hidden></section>
+    <p role="status" id="notice"></p>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body></html>
