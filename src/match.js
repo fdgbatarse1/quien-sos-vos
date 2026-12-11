@@ -15,7 +15,7 @@ export function matchPanel(client, room, refresh) {
         <p class="private-notice" role="alert"></p>
       </div>
       <details class="secret"><summary>Ver mi carta secreta</summary><p></p></details>
-      <details class="secret"><summary>Ideas para preguntar</summary><p>¿Usa lentes? ¿Viste de verde? ¿La foto está en blanco y negro? ¿Tiene piel clara? ¿Es mujer?</p><p>Las respuestas sobre apariencia se refieren a la foto, no a la identidad de la persona.</p></details>
+      <details class="secret"><summary>Ideas para preguntar</summary><p>¿Usa lentes? ¿De qué color es la ropa? ¿Lleva lentes y gorra? ¿Tiene piel clara? ¿Es mujer?</p><p>Las respuestas sobre apariencia se refieren a la foto, no a la identidad de la persona.</p></details>
       <form class="ask">
         <label for="question">Tu pregunta</label>
         <div class="input-row">
@@ -92,9 +92,6 @@ export function matchPanel(client, room, refresh) {
         body: { code: room, revision: current.revision, ...action }
       })
       if (error) {
-        if (error.context?.status === 422) {
-          throw new Error('¡Esa pregunta viene más enredada que queso de pupusa! Probá con un solo rasgo: «¿Usa lentes?». No perdés el turno.')
-        }
         const body = await error.context?.json?.().catch(() => null)
         throw new Error(body?.error || error.message)
       }
@@ -175,14 +172,15 @@ export function matchPanel(client, room, refresh) {
     let lastAnswer = ''
     for (let i = renderedEvents; i < state.history.length; i++) {
       const event = state.history[i]
-      if (typeof event.answer !== 'boolean') {
+      if (typeof event.answer !== 'boolean' && !event.visualAnswer) {
         addMessage('Árbitro', event.message, 'referee')
         continue
       }
       const mine = (state.history.length - i) % 2 === 0 ? state.myTurn : !state.myTurn
       addMessage(mine ? 'Vos' : 'Tu rival', event.message, mine ? 'mine' : 'theirs')
       const cardCount = event.removed + (event.removed === 1 ? ' carta' : ' cartas')
-      lastAnswer = (event.answer ? 'Sí. ' : 'No. ') + 'Bajé ' + cardCount + (mine ? '.' : ' del tablero de tu rival.')
+      const answer = event.visualAnswer ? 'Respuesta: ' + event.visualAnswer : event.answer ? 'Sí' : 'No'
+      lastAnswer = answer + '. Bajé ' + cardCount + (mine ? '.' : ' del tablero de tu rival.')
       addMessage('Árbitro IA', lastAnswer, 'referee')
       if (event.autoGuess) {
         const selection = 'Una sola carta en pie: ' + event.autoGuess + (mine ? '. Cuenta como tu elección.' : '. Cuenta como la elección de tu rival.')

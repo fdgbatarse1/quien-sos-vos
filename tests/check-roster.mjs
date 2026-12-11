@@ -109,6 +109,21 @@ try {
       await db.exec('rollback to savepoint before_turn; release savepoint before_turn;')
     }
   }
+  // A visual answer keeps an unreadable photo, and can win on a later question.
+  await db.exec('savepoint visual_trial')
+  await db.query('update public.game_rooms set turn=$1,revision=10 where code=$2', [host,code])
+  await db.query('update game_private.matches set guest_secret=$1,host_left=$2 where room=$3',
+    [deck[0], deck.slice(0,3), code])
+  const {rows: visible} = await db.query('select * from public.question_portraits($1,$2,10)', [code,host])
+  assert.deepEqual(visible.map(card=>card.id).sort(), deck.slice(0,3).sort())
+  await db.query('select public.resolve_turn($1,$2,10,$3,null,null,$4)', [
+    code,host,'¿De qué color es la ropa?',JSON.stringify({[deck[0]]:'azul',[deck[1]]:null,[deck[2]]:'verde'})
+  ])
+  const {rows:[visualTurn]} = await db.query('select host_left,history,winner from game_private.matches where room=$1',[code])
+  assert.deepEqual(visualTurn.host_left.sort(), deck.slice(0,2).sort())
+  assert.equal(visualTurn.winner,null)
+  assert.equal(visualTurn.history.at(-1).visualAnswer,'azul')
+  await db.exec('rollback to savepoint visual_trial; release savepoint visual_trial')
   // Reproduce the last step of a match using two real portraits with different traits.
   const pair = items.map(([trait, question]) => ({
     trait, question,

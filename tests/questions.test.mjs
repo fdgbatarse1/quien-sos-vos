@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { classify, exactTrait, blockedQuestion, catalog } from '../supabase/functions/turn/index.ts'
+import { answerFromPortraits, classify, exactTrait, catalog } from '../supabase/functions/turn/index.ts'
 
 const items = readFileSync(new URL('./questions.txt', import.meta.url), 'utf8').trim().split(/\r?\n/)
   .map(line => line.split(' | '))
 
-test('57 representative questions map to the intended visible trait without internet', async () => {
+test('57 representative questions provide a catalog hint', () => {
   assert.equal(items.length, 57)
   for (const [trait, question] of items) {
-    assert.equal(await classify(question, '', () => assert.fail('unexpected database call')), trait, question)
+    assert.equal(exactTrait(question), trait, question)
   }
 })
 
@@ -18,16 +18,12 @@ test('extra details, combinations and negatives never fall through as exact matc
     '¿Tiene barba corta?', '¿Tiene pelo azul?', '¿Lleva un collar de oro?', '¿Tiene dientes?', '¿Es dev?']) {
     assert.equal(exactTrait(text), null, text)
   }
-  for (const text of ['¿Usa lentes y gorra?', '¿No usa lentes?', '¿Anda sin gorra?', '¿Usa lentes o gorra?']) {
-    assert.equal(blockedQuestion(text), true, text)
-  }
 })
 
 test('casual wording and redundant synonyms keep a single meaning', () => {
   assert.equal(exactTrait('Mirá, ¿por casualidad usa lentes o gafas?'), 'glasses')
   assert.equal(exactTrait('¿Será que tiene piel clara?'), 'light_skin')
   assert.equal(exactTrait('¿Es una mujer?'), 'feminine_presentation')
-  assert.equal(blockedQuestion('¿Y por casualidad usa lentes?'), false)
 })
 
 test('free wording uses pgvector candidates and validates the model output', async t => {
@@ -48,6 +44,8 @@ test('free wording uses pgvector candidates and validates the model output', asy
     return Response.json({ choices: [{ message: { content: JSON.stringify({ trait: modelAnswer }) } }] })
   })
   assert.equal(await classify('¿Tiene una sonrisa en el rostro?', 'testing', rpc), 'smiling')
+  modelAnswer = 'glasses'
+  assert.equal(await classify('¿Usa lentes?', 'testing', rpc), 'glasses')
   modelAnswer = 'nonexistent'
   assert.equal(await classify('¿Tiene una sonrisa en el rostro?', 'testing', rpc), null)
   assert.deepEqual(calls, ['find_question_traits', 'find_question_traits'])
@@ -55,3 +53,16 @@ test('free wording uses pgvector candidates and validates the model output', asy
 
 test('catalog covers every reviewed question', () =>
   assert.deepEqual(new Set(items.map(([trait]) => trait)), new Set(Object.keys(catalog))))
+
+test('open questions send each photo to OpenAI and keep unknown answers', async t => {
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.match(url, /chat\/completions$/)
+    const images = JSON.parse(options.body).messages[1].content.filter(item => item.type === 'image_url')
+    assert.equal(images.length, 3)
+    return Response.json({ choices: [{ message: { content: '{"answers":[" Azul ",null,"verde"]}' } }] })
+  })
+  const portraits = ['a','b','c'].map(id => ({ id, portrait: id + '.jpg' }))
+  assert.deepEqual(await answerFromPortraits('¿De qué color es la ropa?', portraits, 'testing'), {
+    a: 'azul', b: null, c: 'verde'
+  })
+})
