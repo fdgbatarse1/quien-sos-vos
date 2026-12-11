@@ -54,6 +54,7 @@ try {
   }
 
   await db.exec(readFileSync(new URL('202612100006_distinguish_portraits.sql', dir), 'utf8'))
+  await db.exec(readFileSync(new URL('202612100007_photo_appearance.sql', dir), 'utf8'))
   const { rows: tagged } = await db.query('select id,traits from game_private.cards')
   const traitsOf = new Map(tagged.map(card => [card.id, card.traits]))
   for (const card of cards) card.traits = traitsOf.get(card.id)
@@ -81,8 +82,10 @@ try {
     for (const [trait, question] of items) {
       assert.equal(exactTrait(question), trait)
       const result = target.traits[trait]
-      const known = cards.every(card => typeof card.traits[trait] === 'boolean')
-      const expected = cards.filter(card => card.traits[trait] === result).map(card => card.id).sort()
+      const partial = ['light_skin','medium_skin','dark_skin','feminine_presentation','masculine_presentation'].includes(trait)
+      const known = typeof result === 'boolean' && (partial || cards.every(card => typeof card.traits[trait] === 'boolean'))
+      const expected = cards.filter(card => card.traits[trait] === result || (partial && card.traits[trait] == null))
+        .map(card => card.id).sort()
       const valid = known && expected.length > 0 && expected.length < cards.length
       await db.exec('savepoint before_turn')
       let error

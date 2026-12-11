@@ -15,7 +15,7 @@ export function matchPanel(client, room, refresh) {
         <p class="private-notice" role="alert"></p>
       </div>
       <details class="secret"><summary>Ver mi carta secreta</summary><p></p></details>
-      <details class="secret"><summary>Ideas para preguntar</summary><p>¿Usa lentes? ¿Viste de verde? ¿La foto está en blanco y negro?</p></details>
+      <details class="secret"><summary>Ideas para preguntar</summary><p>¿Usa lentes? ¿Viste de verde? ¿La foto está en blanco y negro? ¿Tiene piel clara? ¿Es mujer?</p><p>Las respuestas sobre apariencia se refieren a la foto, no a la identidad de la persona.</p></details>
       <form class="ask">
         <label for="question">Tu pregunta</label>
         <div class="input-row">

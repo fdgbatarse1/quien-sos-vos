@@ -50,3 +50,8 @@ stripes | ¿Usa camisa rayada?
 stripes | ¿Lleva camiseta a rayas?
 black_and_white | ¿La foto está en blanco y negro?
 green_top | ¿Viste de verde?
+feminine_presentation | ¿Es mujer?
+masculine_presentation | ¿Es hombre?
+light_skin | ¿Tiene piel clara?
+medium_skin | ¿Tiene la piel de tono medio?
+dark_skin | ¿Tiene piel oscura?

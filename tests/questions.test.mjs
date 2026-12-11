@@ -6,8 +6,8 @@ import { classify, exactTrait, blockedQuestion, catalog } from '../supabase/func
 const items = readFileSync(new URL('./questions.txt', import.meta.url), 'utf8').trim().split(/\r?\n/)
   .map(line => line.split(' | '))
 
-test('52 representative questions map to the intended visible trait without internet', async () => {
-  assert.equal(items.length, 52)
+test('57 representative questions map to the intended visible trait without internet', async () => {
+  assert.equal(items.length, 57)
   for (const [trait, question] of items) {
     assert.equal(await classify(question, '', () => assert.fail('unexpected database call')), trait, question)
   }
@@ -21,6 +21,13 @@ test('extra details, combinations and negatives never fall through as exact matc
   for (const text of ['¿Usa lentes y gorra?', '¿No usa lentes?', '¿Anda sin gorra?', '¿Usa lentes o gorra?']) {
     assert.equal(blockedQuestion(text), true, text)
   }
+})
+
+test('casual wording and redundant synonyms keep a single meaning', () => {
+  assert.equal(exactTrait('Mirá, ¿por casualidad usa lentes o gafas?'), 'glasses')
+  assert.equal(exactTrait('¿Será que tiene piel clara?'), 'light_skin')
+  assert.equal(exactTrait('¿Es una mujer?'), 'feminine_presentation')
+  assert.equal(blockedQuestion('¿Y por casualidad usa lentes?'), false)
 })
 
 test('free wording uses pgvector candidates and validates the model output', async t => {
