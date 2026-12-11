@@ -41,6 +41,11 @@ try {
   const code = made.code
   await db.query('select set_config($1,$2,false)', ['test.uid',guest])
   await db.query('select public.join_game_room($1)', [code])
+  const outsider = crypto.randomUUID()
+  await db.query('select set_config($1,$2,false)', ['test.uid',outsider])
+  await assert.rejects(db.query('select public.join_game_room($1)', [code]), /ya tiene dos jugadores/)
+  await assert.rejects(db.query('select public.match_view($1)', [code]), /No pertenecés/)
+  await db.query('select set_config($1,$2,false)', ['test.uid',guest])
   for (const [i, card] of cards.entries()) {
     card.id = crypto.randomUUID()
     card.fixed ??= i < 7
@@ -109,6 +114,11 @@ try {
   assert.equal(finish.winner, host)
   assert.deepEqual(finish.host_left, [withTrait.id])
   assert.equal(finish.history.at(-1).autoGuess, withTrait.name || withTrait.source)
+  const {rows: [roomAfterWin]} = await db.query('select revision from public.game_rooms where code=$1',[code])
+  await db.exec('savepoint after_win')
+  await assert.rejects(db.query('select public.play_turn($1,$2,$3,$4,$5,null)',
+    [code,guest,roomAfterWin.revision,question,trait]), /La partida terminó/)
+  await db.exec('rollback to savepoint after_win; release savepoint after_win;')
   await db.exec('rollback')
   assert.ok(passed > 0, 'Ninguna pregunta separa la pool; revisá los rasgos antes de publicarla.')
   console.log(JSON.stringify({portraits:cards.length, questions:items.length, scenarios:passed+rejected,

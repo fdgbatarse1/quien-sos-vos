@@ -180,7 +180,8 @@ export function matchPanel(client, room, refresh) {
       }
       const mine = (state.history.length - i) % 2 === 0 ? state.myTurn : !state.myTurn
       addMessage(mine ? 'Vos' : 'Tu rival', event.message, mine ? 'mine' : 'theirs')
-      lastAnswer = (event.answer ? 'Sí. ' : 'No. ') + 'Bajé ' + event.removed + (event.removed === 1 ? ' carta.' : ' cartas.')
+      const cardCount = event.removed + (event.removed === 1 ? ' carta' : ' cartas')
+      lastAnswer = (event.answer ? 'Sí. ' : 'No. ') + 'Bajé ' + cardCount + (mine ? '.' : ' del tablero de tu rival.')
       addMessage('Árbitro IA', lastAnswer, 'referee')
       if (event.autoGuess) {
         const selection = 'Una sola carta en pie: ' + event.autoGuess + (mine ? '. Cuenta como tu elección.' : '. Cuenta como la elección de tu rival.')
