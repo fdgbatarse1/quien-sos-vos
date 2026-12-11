@@ -56,10 +56,11 @@ test('catalog covers every reviewed question', () =>
 
 test('open questions send each photo to OpenAI and keep unknown answers', async t => {
   t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url.includes('/portraits/')) return new Response('jpg', { headers: { 'Content-Type': 'image/jpeg' } })
     assert.match(url, /chat\/completions$/)
     const images = JSON.parse(options.body).messages[1].content.filter(item => item.type === 'image_url')
     assert.equal(images.length, 3)
-    return Response.json({ choices: [{ message: { content: '{"answers":[" Azul ",null,"verde"]}' } }] })
+    return Response.json({ choices: [{ message: { content: '{"answers":{"1":" Azul ","2":null,"3":"verde"}}' } }] })
   })
   const portraits = ['a','b','c'].map(id => ({ id, portrait: id + '.jpg' }))
   assert.deepEqual(await answerFromPortraits('¿De qué color es la ropa?', portraits, 'testing'), {
