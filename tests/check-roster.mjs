@@ -53,7 +53,15 @@ try {
       [card.id, card.name || card.source, card.portrait, JSON.stringify(card.traits), card.fixed])
   }
 
+  await db.exec(readFileSync(new URL('202612100006_distinguish_portraits.sql', dir), 'utf8'))
+  const { rows: tagged } = await db.query('select id,traits from game_private.cards')
+  const traitsOf = new Map(tagged.map(card => [card.id, card.traits]))
+  for (const card of cards) card.traits = traitsOf.get(card.id)
   if (cards.length >= 24) {
+    const completeTraits = [...new Set(items.map(([trait]) => trait))]
+      .filter(trait => cards.every(card => typeof card.traits[trait] === 'boolean'))
+    const signatures = new Set(cards.map(card => completeTraits.map(trait => Number(card.traits[trait])).join('')))
+    assert.equal(signatures.size, cards.length, 'Dos retratos no se pueden distinguir con las preguntas disponibles.')
     await db.query('select public.start_match($1)', [code])
     const {rows: [view]} = await db.query('select public.match_view($1) as state', [code])
     assert.equal(view.state.cards.length, 24)

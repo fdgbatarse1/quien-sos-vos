@@ -6,8 +6,8 @@ import { classify, exactTrait, blockedQuestion, catalog } from '../supabase/func
 const items = readFileSync(new URL('./questions.txt', import.meta.url), 'utf8').trim().split(/\r?\n/)
   .map(line => line.split(' | '))
 
-test('50 representative questions map to the intended visible trait without internet', async () => {
-  assert.equal(items.length, 50)
+test('52 representative questions map to the intended visible trait without internet', async () => {
+  assert.equal(items.length, 52)
   for (const [trait, question] of items) {
     assert.equal(await classify(question, '', () => assert.fail('unexpected database call')), trait, question)
   }

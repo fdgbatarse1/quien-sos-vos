@@ -48,3 +48,5 @@ hood | ¿Usa una capucha puesta?
 stripes | ¿Viste rayas?
 stripes | ¿Usa camisa rayada?
 stripes | ¿Lleva camiseta a rayas?
+black_and_white | ¿La foto está en blanco y negro?
+green_top | ¿Viste de verde?

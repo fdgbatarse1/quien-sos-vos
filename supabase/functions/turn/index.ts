@@ -19,6 +19,8 @@ export const catalog: Record<string, Definition> = {
   necklace: { label: 'lleva collar', forms: ['collar', 'cadena en el cuello', 'cadenita'] },
   hood: { label: 'lleva capucha', forms: ['capucha', 'capucha puesta'] },
   stripes: { label: 'viste rayas', forms: ['rayas', 'camisa rayada', 'camiseta a rayas', 'prenda a rayas'] },
+  black_and_white: { label: 'la foto está en blanco y negro', forms: ['foto en blanco y negro', 'retrato en blanco y negro', 'esta en blanco y negro', 'es en blanco y negro', 'blanco y negro'] },
+  green_top: { label: 'viste de verde', forms: ['de verde', 'camisa verde', 'prenda superior verde', 'chaqueta verde', 'chumpa verde'] },
 }
 
 const normalize = (question: string) => question.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -99,7 +101,9 @@ export async function classify(question: string, key: string, rpc: Rpc): Promise
   if (exact || blockedQuestion(question)) return exact
   // Similarity proposes candidates. Only the semantic equivalence check can accept one.
   const nearest = await candidates(question, key, rpc).catch(() => Object.keys(catalog))
-  const choices = Object.fromEntries(nearest.map(trait => [trait, catalog[trait].label]))
+  // Keep the tie breakers available even if the vector cache predates them.
+  const traits = new Set([...nearest, 'black_and_white', 'green_top'])
+  const choices = Object.fromEntries(Array.from(traits, trait => [trait, catalog[trait].label]))
   const result = await openAI('chat/completions', {
     model: 'gpt-4o-mini', temperature: 0, max_tokens: 32,
     response_format: { type: 'json_object' },
