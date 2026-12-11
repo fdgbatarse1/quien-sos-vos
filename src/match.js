@@ -91,6 +91,9 @@ export function matchPanel(client, room, refresh) {
         body: { code: room, revision: current.revision, ...action }
       })
       if (error) {
+        if (error.context?.status === 422) {
+          throw new Error('¡Esa pregunta viene más enredada que queso de pupusa! Probá con un solo rasgo: «¿Usa lentes?». No perdés el turno.')
+        }
         const body = await error.context?.json?.().catch(() => null)
         throw new Error(body?.error || error.message)
       }
