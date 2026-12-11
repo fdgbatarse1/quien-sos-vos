@@ -160,6 +160,9 @@ async function candidates(question: string, key: string, rpc: Rpc): Promise<stri
 
 export async function classify(question: string, key: string, rpc: Rpc): Promise<string | null> {
   const hint = exactTrait(question)
+  // Do not let the catalog model silently drop half of a compound question.
+  // Known synonyms and fixed phrases such as "blanco y negro" still have one meaning.
+  if (!hint && /\b(y|o|no|sin|ni|cuantos|cuantas|color de|de que color)\b/.test(normalize(question))) return null
   // Use OpenAI even for familiar questions. The local match only supplies a hint.
   const nearest = hint ? [hint] : await candidates(question, key, rpc).catch(() => Object.keys(catalog))
   // Keep the tie breakers available even if the vector cache predates them.

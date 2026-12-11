@@ -44,6 +44,8 @@ test('free wording uses pgvector candidates and validates the model output', asy
     return Response.json({ choices: [{ message: { content: JSON.stringify({ trait: modelAnswer }) } }] })
   })
   assert.equal(await classify('¿Tiene una sonrisa en el rostro?', 'testing', rpc), 'smiling')
+  assert.equal(await classify('¿Usa lentes y está sonriendo?', 'testing', rpc), null)
+  assert.equal(await classify('¿De qué color es la ropa?', 'testing', rpc), null)
   modelAnswer = 'glasses'
   assert.equal(await classify('¿Usa lentes?', 'testing', rpc), 'glasses')
   modelAnswer = 'nonexistent'
