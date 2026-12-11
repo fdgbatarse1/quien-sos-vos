@@ -113,6 +113,10 @@ export function matchPanel(client, room, refresh) {
     button.className = 'card'
     button.dataset.id = card.id
     const img = document.createElement('img')
+    // Keep the reviewed portrait visible if the Storage object is unavailable.
+    img.addEventListener('error', () => {
+      img.src = '/portraits/' + encodeURIComponent(card.photo)
+    }, { once: true })
     img.src = client.storage.from('portraits').getPublicUrl(card.photo).data.publicUrl
     img.alt = ''
     img.draggable = false
