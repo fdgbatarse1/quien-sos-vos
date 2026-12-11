@@ -78,10 +78,12 @@ try {
       } catch (caught) { error = caught }
       if (valid) {
         assert.ifError(error)
-        const {rows:[row]} = await db.query('select host_left,history from game_private.matches where room=$1',[code])
+        const {rows:[row]} = await db.query('select host_left,history,winner from game_private.matches where room=$1',[code])
         assert.deepEqual(row.host_left.sort(), expected)
         assert.ok(row.host_left.includes(target.id))
         assert.equal(row.history.at(-1).answer, result)
+        assert.equal(row.winner, expected.length === 1 ? host : null)
+        assert.equal(row.history.at(-1).autoGuess, expected.length === 1 ? (target.name || target.source) : undefined)
         assert.equal(row.history.at(-1).removed, cards.length - expected.length)
         passed++
       } else {
@@ -91,6 +93,22 @@ try {
       await db.exec('rollback to savepoint before_turn; release savepoint before_turn;')
     }
   }
+  // Reproduce the last step of a match using two real portraits with different traits.
+  const pair = items.map(([trait, question]) => ({
+    trait, question,
+    withTrait: cards.find(card => card.traits[trait] === true),
+    withoutTrait: cards.find(card => card.traits[trait] === false)
+  })).find(pair => pair.withTrait && pair.withoutTrait)
+  assert.ok(pair, 'Se necesitan dos retratos que se distingan por un rasgo.')
+  const { trait, question, withTrait, withoutTrait } = pair
+  await db.query('update public.game_rooms set turn=$1,revision=10 where code=$2', [host,code])
+  await db.query('update game_private.matches set guest_secret=$1,host_left=$2 where room=$3',
+    [withTrait.id, [withTrait.id, withoutTrait.id], code])
+  await db.query('select public.play_turn($1,$2,10,$3,$4,null)', [code,host,question,trait])
+  const { rows: [finish] } = await db.query('select winner,host_left,history from game_private.matches where room=$1', [code])
+  assert.equal(finish.winner, host)
+  assert.deepEqual(finish.host_left, [withTrait.id])
+  assert.equal(finish.history.at(-1).autoGuess, withTrait.name || withTrait.source)
   await db.exec('rollback')
   assert.ok(passed > 0, 'Ninguna pregunta separa la pool; revisá los rasgos antes de publicarla.')
   console.log(JSON.stringify({portraits:cards.length, questions:items.length, scenarios:passed+rejected,

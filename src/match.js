@@ -182,6 +182,11 @@ export function matchPanel(client, room, refresh) {
       addMessage(mine ? 'Vos' : 'Tu rival', event.message, mine ? 'mine' : 'theirs')
       lastAnswer = (event.answer ? 'Sí. ' : 'No. ') + 'Bajé ' + event.removed + (event.removed === 1 ? ' carta.' : ' cartas.')
       addMessage('Árbitro IA', lastAnswer, 'referee')
+      if (event.autoGuess) {
+        const selection = 'Una sola carta en pie: ' + event.autoGuess + (mine ? '. Cuenta como tu elección.' : '. Cuenta como la elección de tu rival.')
+        addMessage('Árbitro IA', selection, 'referee')
+        lastAnswer += ' ' + selection
+      }
     }
     if (renderedEvents !== state.history.length) {
       renderedEvents = state.history.length
