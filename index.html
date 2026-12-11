@@ -1,24 +1,42 @@
 <!doctype html>
 <html lang="es-SV">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#240f28">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241020">
   <title>¿Quién sos, vos? | Builder Day</title>
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-  <header>Builder Day <span>San Salvador</span></header>
+  <header class="masthead">
+    <span class="brand">¿Quién sos, <em>vos?</em></span>
+    <span class="location">Builder Day <b>·</b> San Salvador</span>
+  </header>
   <main>
-    <section id="lobby">
-      <p class="tag">Juego para dos</p><h1>¿Quién sos,<br><i>vos?</i></h1>
-      <p>Una persona secreta. Una pregunta por turno.</p>
-      <button id="create">Crear sala</button>
-      <form id="join"><label for="code">¿Tenés código de sala?</label>
-        <input id="code" maxlength="6" required placeholder="ABC123" autocapitalize="characters">
-        <button>Entrar</button></form>
+    <section id="lobby" class="lobby">
+      <div class="poster">
+        <div class="skyline" aria-hidden="true"></div>
+        <div class="poster-copy">
+          <p class="tag">Juego de deducción para dos</p>
+          <h1>¿Quién sos,<br><em>vos?</em></h1>
+        </div>
+      </div>
+      <div class="entry">
+        <h2>Armá la partida.</h2>
+        <p>Descubrí la carta secreta de tu rival. En cada turno, hacé una pregunta de sí o no, o jugátela con un nombre.</p>
+        <button id="create" class="primary">Crear sala <span aria-hidden="true">↗</span></button>
+        <form id="join">
+          <label for="code">¿Tenés código de sala?</label>
+          <div class="input-row">
+            <input id="code" maxlength="6" minlength="6" required placeholder="ABC123" autocapitalize="characters" autocomplete="off" spellcheck="false" pattern="[a-fA-F0-9]{6}">
+            <button class="secondary">Entrar</button>
+          </div>
+        </form>
+      </div>
     </section>
     <section id="room" hidden></section>
     <p role="status" id="notice"></p>
   </main>
   <script type="module" src="/src/main.js"></script>
-</body></html>
+</body>
+</html>
